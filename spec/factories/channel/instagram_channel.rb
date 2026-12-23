@@ -8,7 +8,8 @@ FactoryBot.define do
     account
 
     before :create do |_channel|
-      WebMock::API.stub_request(:post, 'https://graph.facebook.com/v3.2/me/subscribed_apps')
+      # facebook-messenger gem owns the Graph API version in this URL; match any version
+      WebMock::API.stub_request(:post, %r{https://graph\.facebook\.com/v[\d.]+/me/subscribed_apps})
     end
   end
 end
