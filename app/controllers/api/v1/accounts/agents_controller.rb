@@ -1,6 +1,8 @@
 class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   before_action :fetch_agent, except: [:create, :index, :bulk_create]
-  before_action :check_authorization, except: [:create, :index, :bulk_create, :login_link] # PATCH [crm-agent-login-link]
+  # PATCH [crm-agent-login-link]: login_link self-guards via check_agent_admin;
+  # create/index/bulk_create stay authorized through UserPolicy.
+  before_action :check_authorization, except: [:login_link]
   before_action :check_agent_admin, only: [:login_link]
 
   def index
@@ -49,7 +51,9 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   # FRONTEND_URL dependency here).
   def login_link
     # update_columns: no callbacks, no email, no validation side effects
+    # rubocop:disable Rails/SkipsModelValidations -- intentional; see comment above
     @agent.update_columns(confirmed_at: Time.now.utc) unless @agent.confirmed?
+    # rubocop:enable Rails/SkipsModelValidations
     ttl = params[:ttl_seconds].to_i.clamp(300, 86_400)
     token = SecureRandom.hex(32)
     ::Redis::Alfred.setex(
