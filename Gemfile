@@ -1,6 +1,6 @@
 source 'https://rubygems.org'
 
-ruby '~> 3.4.4'
+ruby '3.4.13'
 
 ##-- base gems for rails --##
 
@@ -57,6 +57,9 @@ gem 'aws-sdk-s3', require: false
 gem 'azure-blob', require: false
 gem 'google-cloud-storage', '>= 1.48.0', require: false
 gem 'image_processing'
+# ActiveStorage's variant_processor is :vips; image_processing >= 2.0 made ruby-vips
+# an optional soft dependency, so declare it explicitly.
+gem 'ruby-vips', '~> 2.0'
 
 ##-- for actionmailbox --##
 gem 'aws-actionmailbox-ses', '~> 0'
