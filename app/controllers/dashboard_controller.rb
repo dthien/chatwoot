@@ -30,13 +30,15 @@ class DashboardController < ActionController::Base
   ].freeze
 
   before_action :set_application_pack
+  # Runs ahead of the CRM gate so JSON clients still get the stock 406 instead of
+  # the gate's HTML page.
+  before_action :ensure_html_format
   before_action :crm_gate_sign_in_page, only: [:index] # PATCH [crm-hide-sign-in]
   before_action :set_global_config
   before_action :set_dashboard_scripts
   around_action :switch_locale
   before_action :ensure_installation_onboarding, only: [:index]
   before_action :render_hc_if_custom_domain, only: [:index]
-  before_action :ensure_html_format
   layout 'vueapp'
 
   def index; end
@@ -59,7 +61,8 @@ class DashboardController < ActionController::Base
   def crm_gate_sign_in_page
     return unless request.get?
     return unless crm_sign_in_page_path?(request.path)
-    return if request.query_string.match?(%r{admin=true|sso_auth_token=})
+    return if request.query_string.match?(/admin=true|sso_auth_token=/)
+
     # NOTE: `render html:` HTML-ESCAPES the string in Rails 7.2 (see
     # _normalize_options), so the raw message page must use `body:` with an
     # explicit content type.
