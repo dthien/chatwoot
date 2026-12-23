@@ -1,3 +1,4 @@
+# rubocop:disable Metrics/ClassLength -- PATCH [crm-single-thread-guard] duplicate-conversation guard; kept intact for upstream rebase
 class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseController
   include Events::Types
   include DateRangeHelper
@@ -50,8 +51,10 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   def prevent_duplicate_widget_conversation
     return if @inbox.blank? || @contact.blank?
     return unless @inbox.channel_type == 'Channel::WebWidget'
-    return unless @contact.conversations.where(inbox_id: @inbox.id).exists?
-    render json: { error: 'This contact already has a conversation in this inbox. Open the existing conversation and reply there to keep the full context.' }, status: :unprocessable_entity
+    return unless @contact.conversations.exists?(inbox_id: @inbox.id)
+
+    error_message = 'This contact already has a conversation in this inbox. Open the existing conversation and reply there to keep the full context.'
+    render json: { error: error_message }, status: :unprocessable_entity
   end
 
   def create
@@ -254,3 +257,4 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
 end
 
 Api::V1::Accounts::ConversationsController.prepend_mod_with('Api::V1::Accounts::ConversationsController')
+# rubocop:enable Metrics/ClassLength
