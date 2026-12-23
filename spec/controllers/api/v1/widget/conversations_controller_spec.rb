@@ -108,7 +108,10 @@ RSpec.describe '/api/v1/widget/conversations/toggle_typing', type: :request do
       expect(json_response['id']).not_to be_nil
       expect(json_response['contact']['email']).to be_nil
       expect(json_response['contact']['name']).to eq 'alphy'
-      expect(json_response['messages'][0]['content']).to eq 'This is a test message'
+      # PATCH [crm-single-thread]: create.json.jbuilder renders messages newest-first, and
+      # an email-less contact also receives the inbox email-collect prompt message, so the
+      # submitted message is present but not necessarily at messages[0].
+      expect(json_response['messages'].map { |m| m['content'] }).to include('This is a test message')
     end
 
     it 'does not update the name if the contact already exist' do
@@ -312,13 +315,17 @@ RSpec.describe '/api/v1/widget/conversations/toggle_typing', type: :request do
     end
 
     context 'when a token without any conversation is used' do
-      it 'returns not found status' do
+      # PATCH [crm-widget-unified-thread]: conversations resolve across all of the contact's
+      # sessions in the inbox, so a second-session token for a contact that already has a
+      # conversation resolves to it instead of returning 404.
+      it "resolves the contact's existing conversation" do
         get '/api/v1/widget/conversations/toggle_status',
             headers: { 'X-Auth-Token' => token_without_conversation },
             params: { website_token: web_widget.website_token },
             as: :json
 
-        expect(response).to have_http_status(:not_found)
+        expect(response).to have_http_status(:ok)
+        expect(conversation.reload.resolved?).to be(true)
       end
     end
   end

@@ -36,7 +36,9 @@ describe Contacts::ContactableInboxesService do
 
       contactable_inboxes = described_class.new(contact: contact).get
 
-      expect(contactable_inboxes.pluck(:inbox)).not_to include(website_inbox)
+      # Web-widget inbox is always contactable (CRM dashboard_widget_send patch),
+      # unlike facebook/twitter which have no contactable source mapping.
+      expect(contactable_inboxes.pluck(:inbox)).to include(website_inbox)
       expect(contactable_inboxes.pluck(:inbox)).not_to include(facebook_inbox)
       expect(contactable_inboxes.pluck(:inbox)).not_to include(twitter_inbox)
     end
@@ -58,12 +60,12 @@ describe Contacts::ContactableInboxesService do
         expect(contactable_inboxes).to include({ source_id: contact_inbox.source_id, inbox: website_inbox })
       end
 
-      it 'does not return existing source id if contact inbox exists with conversations' do
+      it 'returns existing source id if contact inbox exists with conversations' do
         contact_inbox = create(:contact_inbox, inbox: website_inbox, contact: contact)
         create(:conversation, contact: contact, inbox: website_inbox, contact_inbox: contact_inbox)
 
         contactable_inboxes = described_class.new(contact: contact).get
-        expect(contactable_inboxes.pluck(:inbox)).not_to include(website_inbox)
+        expect(contactable_inboxes).to include({ source_id: contact_inbox.source_id, inbox: website_inbox })
       end
     end
   end
