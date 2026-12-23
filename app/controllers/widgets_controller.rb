@@ -51,6 +51,7 @@ class WidgetsController < ActionController::Base
     @contact = @contact_inbox&.contact
   end
 
+  # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- CRM widget identity/rebind patch; kept intact for rebase
   def build_contact
     # PATCH [crm-cookie-rebind]: a persisted cw_conversation cookie is
     # resolved by set_contact into @contact from an OLD contact_inbox
@@ -85,11 +86,11 @@ class WidgetsController < ActionController::Base
       # new row). Falls back to the first row when the contact has no
       # conversation yet (first-time student: unchanged behavior).
       latest_conversation = identified.conversations
-                              .where(inbox_id: @web_widget.inbox.id)
-                              .order(last_activity_at: :desc, created_at: :desc, id: :desc)
-                              .first
+                                      .where(inbox_id: @web_widget.inbox.id)
+                                      .order(last_activity_at: :desc, created_at: :desc, id: :desc)
+                                      .first
       existing_ci = latest_conversation&.contact_inbox ||
-                   @web_widget.inbox.contact_inboxes.where(contact: identified).first
+                    @web_widget.inbox.contact_inboxes.where(contact: identified).first
       @contact_inbox = ::ContactInboxWithContactBuilder.new(
         inbox: @web_widget.inbox,
         contact_attributes: { email: identified.email, name: identified.name, additional_attributes: additional_attributes },
@@ -108,6 +109,7 @@ class WidgetsController < ActionController::Base
       @contact = @contact_inbox.contact
     end
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
 
   # PATCH [crm-widget-identity]
   # Validate the CRM-signed widget identity (cw_identity =
@@ -115,6 +117,7 @@ class WidgetsController < ActionController::Base
   # existing contact by email. Any validation failure (missing secret,
   # bad signature, expired, malformed, lookup miss) returns nil and the
   # stock fresh-anonymous-contact behavior applies.
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity -- CRM widget identity patch; kept intact for rebase
   def identified_contact_from_cw_identity
     require 'base64'
     require 'json'
@@ -142,6 +145,7 @@ class WidgetsController < ActionController::Base
   rescue StandardError
     nil
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
   def ensure_account_is_active
     render json: { error: 'Account is suspended' }, status: :unauthorized unless @web_widget.inbox.account.active?

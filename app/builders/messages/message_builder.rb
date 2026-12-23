@@ -1,3 +1,4 @@
+# rubocop:disable Metrics/ClassLength -- PATCH [crm-message-sender] sender attribution; kept intact for upstream rebase
 class Messages::MessageBuilder
   include ::FileTypeHelper
   include ::EmailHelper
@@ -252,3 +253,4 @@ class Messages::MessageBuilder
 end
 
 Messages::MessageBuilder.prepend_mod_with('Messages::MessageBuilder')
+# rubocop:enable Metrics/ClassLength

@@ -83,9 +83,9 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
     return if @contact.blank?
 
     latest_conversation = @contact.conversations
-                               .where(inbox_id: @web_widget.inbox.id)
-                               .order(last_activity_at: :desc, created_at: :desc, id: :desc)
-                               .first
+                                  .where(inbox_id: @web_widget.inbox.id)
+                                  .order(last_activity_at: :desc, created_at: :desc, id: :desc)
+                                  .first
     row = latest_conversation&.contact_inbox ||
           @web_widget.inbox.contact_inboxes.where(contact: @contact).first ||
           @contact_inbox
