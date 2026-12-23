@@ -67,6 +67,16 @@ class User < ApplicationRecord
          :two_factor_authenticatable,
          :omniauthable, omniauth_providers: [:google_oauth2, :saml]
 
+  # devise_token_auth >= 1.3 stubs devise_will_save_change_to_email? to false in
+  # DeviseTokenAuth::Concerns::User, which silently disables Devise's email uniqueness
+  # validation on updates (validatable guards it with this method; dta only re-checks
+  # uniqueness on create) and breaks Confirmable#postpone_email_change?. Restore the
+  # real dirty-tracking check. dta's email_required? stub stays, so presence validation
+  # remains off for API saves.
+  def devise_will_save_change_to_email?
+    will_save_change_to_email?
+  end
+
   # TODO: remove in a future version once online status is moved to account users
   # remove the column availability from users
   enum :availability, { online: 0, offline: 1, busy: 2 }
